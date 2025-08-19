@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simple React Chat App</title>
+  <!-- React and ReactDOM CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    #root {
+      width: 400px;
+      height: 600px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: #007bff;
+      color: white;
+      padding: 15px;
+      font-size: 20px;
+      text-align: center;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      background: #e9ecef;
+    }
+    .message {
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: white;
+      border-radius: 16px;
+      max-width: 70%;
+    }
+    .message.user {
+      background: #007bff;
+      color: white;
+      align-self: flex-end;
+    }
+    .chat-input {
+      padding: 10px;
+      border-top: 1px solid #ccc;
+      display: flex;
+      gap: 10px;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+    .chat-input button {
+      padding: 10px 15px;
+      font-size: 16px;
+      background: #007bff;
+      border: none;
+      border-radius: 4px;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .chat-input button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    function ChatApp() {
+      const [messages, setMessages] = useState([
+        { id: 1, text: "Welcome to the chat!", sender: "bot" }
+      ]);
+      const [input, setInput] = useState("");
+      const messagesEndRef = useRef(null);
+
+      // Scroll to bottom on new message
+      useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      }, [messages]);
+
+      const sendMessage = () => {
+        if (!input.trim()) return;
+        const newMessage = {
+          id: messages.length + 1,
+          text: input,
+          sender: "user",
+        };
+        setMessages(prev => [...prev, newMessage]);
+        setInput("");
+
+        // Simulate bot reply after 1 second
+        setTimeout(() => {
+          const botReply = {
+            id: messages.length + 2,
+            text: "You said: " + input,
+            sender: "bot",
+          };
+          setMessages(prev => [...prev, botReply]);
+        }, 1000);
+      };
+
+      const handleKeyPress = (e) => {
+        if (e.key === "Enter") {
+          sendMessage();
+        }
+      };
+
+      return (
+        <div style={{display: 'flex', flexDirection: 'column', height: '100%'}}>
+          <div className="chat-header">React Chat</div>
+          <div className="chat-messages">
+            {messages.map(msg => (
+              <div
+                key={msg.id}
+                className={`message ${msg.sender === "user" ? "user" : ""}`}
+              >
+                {msg.text}
+              </div>
+            ))}
+            <div ref={messagesEndRef} />
+          </div>
+          <div className="chat-input">
+            <input
+              type="text"
+              placeholder="Type a message..."
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={handleKeyPress}
+            />
+            <button onClick={sendMessage}>Send</button>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<ChatApp />);
+  </script>
+</body>
+</html>
+
